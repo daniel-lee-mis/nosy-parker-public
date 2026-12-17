@@ -1,0 +1,48 @@
+.course-form .course-term-fields,
+.course-form .course-time-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.course-form .course-term-fields select {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.course-form fieldset {
+  padding: 0;
+  border: 0;
+}
+.course-form legend {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.course-form .course-weekday-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+  margin-top: 6px;
+}
+.course-form .course-weekday-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  min-height: 36px;
+}
+.course-form .course-times {
+  display: grid;
+  gap: 10px;
+}
+.course-form .course-times fieldset {
+  padding: 3px 9px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.course-form .course-times legend {
+  padding-inline: 5px;
+}
+.course-form .course-time-fields input {
+  padding-inline: 8px;
+  min-width: 0;
+}

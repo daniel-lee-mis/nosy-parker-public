@@ -1,0 +1,42 @@
+[
+  {
+    "version": "0.10.1",
+    "date": "2026-12-15",
+    "entries": [
+      {
+        "id": "course-room-schedule-and-theme",
+        "copy": {
+          "ko": [
+            "강의별 색상과 요일별 시간 입력",
+            "강의 이름이 상단에 크게 보이고 강의마다 배경색이 달라요. 여러 요일을 선택하면 첫 요일의 시간이 자동으로 채워져요."
+          ],
+          "en": [
+            "Class colors and faster schedule setup",
+            "The active class name is prominent and each class has a distinct theme. Additional days start with the first day’s hours."
+          ],
+          "zh": [
+            "分课程配色与快速填写时间",
+            "顶部醒目显示当前课程，每门课拥有独立配色。新增上课日会自动填入第一天的时间。"
+          ]
+        }
+      },
+      {
+        "id": "course-room-access",
+        "copy": {
+          "ko": [
+            "강의방 접근 확인 강화",
+            "초대코드와 강의별 접근 권한 확인을 보완했어요."
+          ],
+          "en": [
+            "Stronger checks for class access",
+            "We strengthened invite-code and class access checks."
+          ],
+          "zh": [
+            "加强课程访问检查",
+            "加强了邀请码和课程访问权限检查。"
+          ]
+        }
+      }
+    ]
+  }
+]
