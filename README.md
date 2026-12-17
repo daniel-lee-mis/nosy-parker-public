@@ -1,65 +1,93 @@
-# 프로참견러
+# 프로참견러 · Nosy Parker
 
-수업에서 학생들이 각자의 프로젝트를 공유하고, 닉네임으로 서로의 의견을 나누는 피드백 작업실입니다. 의견을 받은 학생은 답변을 남기고 다음 프로젝트 버전에서 반영한 의견을 연결할 수 있습니다. 공개판 v0.10.1은 가상 강의와 학생 데이터로 작동합니다.
+[한국어](#한국어) · [English](#english)
 
-## 로컬에서 체험하기
+## 한국어
 
-Node.js 24.x와 npm이 필요합니다.
+프로참견러는 수업 프로젝트에 대해 학생들이 닉네임으로 의견을 주고받는 작업실입니다. 학생은 초안을 공유하고, 피드백에 답하고, 다음 버전에서 어떤 의견을 반영했는지 연결할 수 있습니다. 담당 교수는 강의를 열고 초대코드로 학생을 받아 강의별 활동을 확인합니다.
+
+### 가상 데이터로 시작하기
+
+Node.js **24.x**와 npm이 필요합니다. 아래 명령은 공개 소스를 내려받아 이 컴퓨터에서 실행합니다.
 
 ```sh
+git clone https://github.com/daniel-lee-mis/nosy-parker-public.git
+cd nosy-parker-public
 npm ci
 npm run dev
 ```
 
-[로컬 작업실 열기](http://127.0.0.1:3112)
+1. [로컬 작업실](http://127.0.0.1:3112)을 열고 **학생** 체험 계정을 선택합니다. 학번 입력 화면이 나오면 `900001` 같은 미사용 가상 학번을 입력합니다. 다른 체험 학생에게는 다른 번호를 입력합니다.
+2. 동료의 프로젝트를 열어 피드백을 남겨 보세요. 프로젝트 주인 계정으로 전환하면 답글을 남기거나 새 버전에 피드백을 연결해 볼 수 있습니다.
+3. **담당 교수** 체험 계정으로 전환해 상단의 **강의 개설**을 눌러 보세요. **퍼실리테이터** 메뉴에서 강의 초대코드와 메일 미리보기를 확인할 수 있습니다.
 
-체험 화면에서 가상 학생이나 담당 교수 계정을 선택합니다. 첫 실행에서 가상 강의와 프로젝트를 만들고 `data/workspace.sqlite`에 저장합니다. 학생 계정에 최초 등록 화면이 나오면 다른 체험 계정에서 쓰지 않은 가상 학번을 입력합니다. 메일은 미리보기로 확인할 수 있습니다.
+첫 실행 시 가상 강의·계정·프로젝트를 로컬 SQLite 파일 `data/workspace.sqlite`에 만듭니다. 체험 모드의 로그인과 메일 미리보기는 별도 서비스 설정 없이 작동합니다.
 
-체험 강의의 초대코드는 로컬 데이터베이스를 처음 만들 때 자동 생성됩니다. 담당 교수 화면에서 강의를 선택한 뒤 퍼실리테이터 메뉴에서 초대코드를 확인할 수 있습니다.
+### 프론트엔드 · 백엔드 · 데이터베이스
 
-## 주요 기능
+```mermaid
+flowchart LR
+    UI["프론트엔드 · React / TypeScript<br/>강의, 프로젝트, 피드백 화면"]
+    API["백엔드 · Next.js / Node.js<br/>요청 처리, 강의별 권한 확인"]
+    LOCAL[("SQLite · 로컬 체험<br/>가상 강의와 프로젝트")]
+    CLOUD[("PostgreSQL · 자체 운영<br/>강의, 계정, 피드백")]
+    UI -->|"API 요청"| API
+    API -->|"로컬 모드"| LOCAL
+    API -->|"클라우드 모드"| CLOUD
+```
 
-- 담당 교수는 학기와 수업 일정을 지정해 강의를 개설하고, 초대코드로 학생을 받습니다. 강의마다 이름과 배경색이 다르게 표시됩니다.
-- 학생은 프로젝트를 여러 개 등록하고, 이전 버전과 피드백을 함께 볼 수 있습니다. 버전마다 MVP·GitHub·기타 링크를 입력할 수 있습니다.
-- 강의 첫 화면에는 작성한 피드백 건수와 공개 피드백에 받은 ‘도움됐어요’ 반응 순위가 닉네임으로 표시됩니다.
-- 미검토·SOS 프로젝트를 골라 보거나 무작위로 둘러볼 수 있습니다. 검토 완료는 계정별로 저장됩니다.
-- 퍼실리테이터는 담당 강의의 공식 명단을 업로드하고, 학생 활동·신고·제안·학번 정정 요청을 확인할 수 있습니다.
-- 화면 언어는 한국어·영어·중국어를 지원합니다.
+브라우저는 Next.js의 `/api/workspace`에 요청을 보냅니다. 서버가 강의 접근 권한을 확인하고 해당 모드의 데이터베이스를 읽거나 갱신합니다. 자체 운영 시에는 PostgreSQL을 연결하고, Supabase Auth에서 Google 로그인을 설정할 수 있습니다. 설정 항목은 [환경 변수 예시](.env.example), 세부 동작은 [설계 문서](docs/DESIGN.md)를 참고하세요.
 
-## 댓글 순위와 도움 반응 집계
-
-공식 명단이 있으면 해당 강의에서 학번이 일치하는 활성 학생만 댓글 순위에 표시합니다. 명단이 없는 강의에서는 기존처럼 강의의 활성 학생 계정을 기준으로 삼습니다. 답글, 주인장 메모, 숨김·삭제된 피드백과 보관·숨김 프로젝트의 피드백은 순위에서 제외합니다.
-
-‘도움됐어요’는 피드백 작성자와 반응을 누른 학생이 모두 순위 대상일 때 집계합니다. 프로젝트 상세, 내 활동, 닉네임별 목록, 퍼실리테이터와 엑셀에 같은 기준을 적용합니다. 명단이나 학번을 정정하면 다음 조회부터 다시 집계합니다. 기존 글과 반응은 보존하며, 반응을 누른 학생은 집계 여부와 관계없이 취소할 수 있습니다.
-
-교수가 작성자 정보를 펼치면 서버가 강의 권한과 대상 글을 확인하고 해당 계정 정보만 반환합니다. 프로젝트와 피드백은 저장 응답이 끊겨도 같은 브라우저에서 동일한 초안을 다시 제출해 중복을 피할 수 있습니다.
-
-## 자체 운영 설정
-
-로컬 기본값은 `.env.example`에 정리했습니다. 환경에 맞는 설정은 로컬의 `.env.local`이나 호스팅 서비스의 환경 변수에 저장합니다.
-
-| 용도 | 환경 변수 |
-| --- | --- |
-| 운영 모드와 주소 | `APP_MODE=cloud`, `APP_ORIGIN` |
-| 관리자 | `ADMIN_EMAIL` |
-| Supabase 로그인 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` |
-| PostgreSQL | `PGHOST`, `PGUSER`, `PGPASSWORD`, 선택 항목 `PGPORT`, `PGDATABASE`, `PGSSL_CA` |
-| 메일 미리보기 | `MAIL_TRANSPORT=preview` |
-| 실제 메일을 운영하는 경우 | `MAIL_TRANSPORT=smtp`, `MAIL_ENABLE_LIVE=true`, `MAIL_FROM`, `REPORT_EMAIL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` |
-| 정기 메일 작업 인증 | `MAIL_JOB_SECRET` |
-| 로컬 DB 위치 변경 | `CHAMGYEON_DB` |
-
-운영 배포는 자체 Supabase 프로젝트와 PostgreSQL 연결이 필요합니다. Supabase에서 Google 로그인을 설정하고 운영 서비스의 `/auth/callback`을 리디렉션 주소로 허용합니다. 운영 관리자 이메일을 직접 지정하고 로그인 권한을 확인합니다. 정기 메일 발송을 사용할 경우 `/api/jobs/mail`로 POST 요청을 보내는 작업을 따로 설정합니다. 작업은 32바이트 이상의 `MAIL_JOB_SECRET`을 Bearer 토큰으로 사용합니다. [릴리스 안내](docs/RELEASES.md)
-
-## 검증
+### 검증
 
 ```sh
 npm test
 npm run build
-npm run check
-npm start
 ```
 
-자동 테스트는 가상 데이터로 로컬 SQLite와 PostgreSQL 실행 경로를 검증합니다. `npm start`는 빌드를 완료한 뒤 실행합니다.
+테스트는 가상 데이터로 SQLite와 PostgreSQL 경로를 확인합니다.
 
-이 저장소에는 소스, 문서와 합성 테스트 예시를 포함했습니다. 운영 계정과 로그인 정보, 실수강생 명단, 프로젝트·피드백·메일 운영 기록, 환경 변수 파일, 배포 연결 정보와 백업은 별도 환경에서 관리합니다.
+## English
+
+Nosy Parker is a classroom workspace where students share project drafts and exchange feedback under nicknames. A student can reply to feedback and link it to the changes made in a later version. Instructors can create a class, invite students, and review activity within that class.
+
+### Run the demo
+
+Install **Node.js 24.x** and npm, then run these commands on your computer.
+
+```sh
+git clone https://github.com/daniel-lee-mis/nosy-parker-public.git
+cd nosy-parker-public
+npm ci
+npm run dev
+```
+
+1. Open the [local workspace](http://127.0.0.1:3112) and choose a **student** demo account. If prompted, enter an unused fictional student number such as `900001`. Use a different number for each demo student.
+2. Open a classmate’s project and leave feedback. Switch to the project owner’s account to reply or link the feedback to a new project version.
+3. Choose the **Instructor** demo account and create a class from the class bar. Open **Facilitator** to see the generated invite code and email previews.
+
+On first run, the app creates fictional classes, accounts, and projects in the local SQLite file `data/workspace.sqlite`. Demo sign-in and email previews work without configuring external services.
+
+### Front end · Back end · Database
+
+```mermaid
+flowchart LR
+    UI["Front end · React / TypeScript<br/>Classes, projects, and feedback"]
+    API["Back end · Next.js / Node.js<br/>Request handling and class access checks"]
+    LOCAL[("SQLite · Local demo<br/>Fictional classes and projects")]
+    CLOUD[("PostgreSQL · Self-hosted mode<br/>Classes, accounts, and feedback")]
+    UI -->|"API requests"| API
+    API -->|"Local mode"| LOCAL
+    API -->|"Cloud mode"| CLOUD
+```
+
+The browser sends requests to the Next.js `/api/workspace` endpoint. The server checks class permissions and reads or updates the database for the selected mode. For self-hosting, connect PostgreSQL and configure Google sign-in with Supabase Auth. See the [sample environment file](.env.example) and [design notes](docs/DESIGN.md).
+
+### Verify the app
+
+```sh
+npm test
+npm run build
+```
+
+The tests exercise the SQLite and PostgreSQL paths with fictional data.
